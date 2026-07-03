@@ -1,24 +1,12 @@
-FROM python:3.11-slim
+FROM nginx:alpine
 
-# Crear grupo y usuario
-RUN groupadd -r appgroup && \
-    useradd -r -g appgroup appuser
+RUN addgroup -S appgroup && \
+    adduser -S appuser -G appgroup
 
-# Crear directorio de trabajo
-WORKDIR /app
+COPY index.html /usr/share/nginx/html/
 
-# Copiar archivos
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN chown -R appuser:appgroup /usr/share/nginx/html
 
-COPY . .
-
-# Cambiar propietario de los archivos
-RUN chown -R appuser:appgroup /app
-
-# Cambiar al usuario no root
 USER appuser
 
-EXPOSE 5001
-
-CMD ["python", "app.py"]
+EXPOSE 8080
